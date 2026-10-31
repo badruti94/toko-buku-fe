@@ -1,0 +1,36 @@
+.mobile-toggle {
+    display: none;
+    width: auto;
+    padding: 0.2rem 0.6rem;
+    margin: 0;
+    font-size: 1.2rem;
+}
+@media (max-width: 768px) {
+    nav {
+        flex-wrap: wrap;
+        position: relative;
+    }
+
+    .mobile-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        margin-top: 1rem;
+        padding: 1rem;
+        background: var(--pico-card-background-color, #18232c);
+        border-radius: 8px;
+    }
+
+    .nav-links.open {
+        display: flex;
+    }
+
+    .nav-links li {
+        padding: 0.5rem 0;
+        width: 100%;
+    }
+}
