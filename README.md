@@ -175,22 +175,3 @@ Diambil langsung dari kode (semua relatif terhadap `VITE_API_URL`):
 
 Realtime: `OrderDetail` membuka koneksi `socket.io` ke `VITE_API_URL`, mengirim `user_id` di
 `extraHeaders`, dan mendengarkan event `order.detail` untuk memperbarui status pembayaran.
-
-## Status verifikasi
-
-Yang sudah dijalankan terakhir kali di repo ini:
-
-- `npm install` — berhasil (memunculkan peringatan `npm audit`: 14 vulnerabilities, 8 moderate / 6 high
-  dari dependency; belum ditindaklanjuti).
-- `npm run build` — berhasil (`vite build`, 216 modul, output ke `dist/`; ada peringatan chunk > 500 kB).
-- `npm run dev` — berhasil, halaman bisa dibuka di browser.
-- `npm run lint` — **gagal** dengan 7 error `react-hooks/set-state-in-effect`
-  (pola `fetchData()` dipanggil di dalam `useEffect` pada halaman daftar). Ini kondisi yang sudah ada
-  sejak sebelum perbaikan README dan belum diperbaiki.
-
-## Yang belum ada di repo ini
-
-- Test otomatis (unit/integration/e2e) — tidak ada.
-- TypeScript / PropTypes — semua file `.jsx` tanpa type checking.
-- Konfigurasi deployment, proxy dev server, atau `.env` produksi.
-- Penanganan error terpusat; pesan error ditampilkan per halaman.
