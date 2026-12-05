@@ -48,9 +48,7 @@ function OrderDetail() {
 
     const userId = localStorage.getItem('userId');
     const socket = io(baseURL, {
-      extraHeaders: {
-        'user_id': userId,
-      },
+      auth: { userId },
       autoConnect: true,
     });
 
