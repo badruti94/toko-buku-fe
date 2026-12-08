@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import api from '../../src/api/axios';
+import { toast } from '../toast';
 
 function ResetPassword() {
   const location = useLocation();
@@ -8,35 +9,48 @@ function ResetPassword() {
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [sending, setSending] = useState(false);
   
-  const email = location.state?.email || '';
+  const email = location.state?.email || sessionStorage.getItem('emailAuth') || '';
 
 
   const handleReset = async (e) => {
     e.preventDefault();
-    setErrorMsg('');
+    setSending(true);
     try {
       await api.post('auth/reset-password', {
         email,
         otp,
         new_password: newPassword,
       });
-      alert('Password berhasil diperbarui! Silakan login.');
+      toast.success('Password berhasil diperbarui! Silakan login.');
+      sessionStorage.removeItem('emailAuth');
       navigate('/login');
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || 'Gagal mereset password');
+      toast.error(err.response?.data?.message || 'Gagal mereset password');
+    } finally {
+      setSending(false);
     }
   };
+
+  if (!email) {
+    return (
+      <main className='container' style={{ marginTop: '5%' }}>
+        <article style={{ maxWidth: '500px', margin: '0 auto' }}>
+          <h1>Verifikasi OTP Reset Password</h1>
+          <p style={{ color: 'red' }}>
+            Email tujuan tidak ditemukan (halaman mungkin dibuka ulang).
+            Silakan minta kode reset lagi.
+          </p>
+          <Link to="/forget-password">Kembali ke lupa password</Link>
+        </article>
+      </main>
+    );
+  }
 
   return (<main className='container' style={{ marginTop: '5%' }}>
     <article style={{ maxWidth: '500px', margin: '0 auto' }}>
       <h1>Verifikasi OTP Reset Password</h1>
-      {errorMsg && (
-        <p style={{ color: 'red', textAlign: 'center' }}>
-          <small>{errorMsg}</small>
-        </p>
-      )}
       <form onSubmit={handleReset}>
         <fieldset>
           <label>
@@ -68,7 +82,9 @@ function ResetPassword() {
             </fieldset>
           </label>
         </fieldset>
-        <button type="submit">Ubah Password</button>
+        <button type="submit" disabled={sending}>
+          {sending ? 'Memproses...' : 'Ubah Password'}
+        </button>
       </form>
     </article>
   </main>)

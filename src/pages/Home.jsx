@@ -1,16 +1,16 @@
 import './Home.css';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../src/api/axios';
 import Layout from '../components/Layout';
 import Pagination from '../components/Pagination';
+import { toast } from '../toast';
 
 function Home() {
   const [books, setBooks] = useState([]);
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState({ page: 1, limit: 10, totalPages: 1 });
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
   const navigate = useNavigate();
 
   const [search, setSearch] = useState('');
@@ -25,9 +25,11 @@ function Home() {
     maxPrice: '',
   });
 
+  const requestSequence = useRef(0);
+
   const fetchBooks = useCallback(async () => {
+    const sequence = ++requestSequence.current;
     setLoading(true);
-    setErrorMsg('');
     try {
       const params = {
         page,
@@ -50,12 +52,15 @@ function Home() {
 
       const res = await api.get('books', { params });
 
+      if (sequence !== requestSequence.current) return;
+
       setBooks(res.data.data.items || []);
       setMeta(res.data.data.meta || { page: 1, limit: 10, totalPages: 1 });
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || 'Gagal memuat daftar buku');
+      if (sequence !== requestSequence.current) return;
+      toast.error(err.response?.data?.message || 'Gagal memuat daftar buku');
     } finally {
-      setLoading(false);
+      if (sequence === requestSequence.current) setLoading(false);
     }
   }, [page, appliedFilters]);
 
@@ -156,7 +161,6 @@ function Home() {
         </div>
       </form>
 
-      {errorMsg && <p style={{ color: 'red' }}>{errorMsg}</p>}
 
       {loading ? (
         <p>Memuat data buku...</p>

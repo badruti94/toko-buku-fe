@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/axios';
 import Layout from '../components/Layout';
+import { toast } from '../toast';
 import Pagination from '../components/Pagination';
 
 function AdminAuthor() {
@@ -13,11 +14,9 @@ function AdminAuthor() {
     const [editingId, setEditingId] = useState(null);
 
     const [submitLoading, setSubmitLoading] = useState(false);
-    const [errorMsg, setErrorMsg] = useState('');
 
     const fetchAuthors = useCallback(async () => {
         setLoading(true);
-        setErrorMsg('');
         try {
             const params = {
                 page,
@@ -29,7 +28,7 @@ function AdminAuthor() {
             setAuthors(res.data.data.items);
             setMeta(res.data.data.meta || { page: 1, limit: 10, totalPages: 1 });
         } catch (err) {
-            setErrorMsg(err.response?.data?.message || 'Gagal memuat daftar author');
+            toast.error(err.response?.data?.message || 'Gagal memuat daftar author');
         } finally {
             setLoading(false);
         }
@@ -42,7 +41,6 @@ function AdminAuthor() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setSubmitLoading(true);
-        setErrorMsg('');
 
         try {
             const payload = { name };
@@ -62,7 +60,7 @@ function AdminAuthor() {
             setEditingId(null);
             fetchAuthors();
         } catch (err) {
-            setErrorMsg(err.response?.data?.message || 'Gagal menyimpan author');
+            toast.error(err.response?.data?.message || 'Gagal menyimpan author');
         } finally {
             setSubmitLoading(false);
         }
@@ -79,14 +77,13 @@ function AdminAuthor() {
             await api.delete(`authors/${id}`);
             fetchAuthors();
         } catch (err) {
-            alert(err.response?.data?.message || 'Gagal menghapus author');
+            toast.error(err.response?.data?.message || 'Gagal menghapus author');
         }
     };
 
     return (
         <Layout>
             <article style={{ maxWidth: '700px', margin: '0 auto' }}>
-                {errorMsg && <p style={{ color: 'red' }}>{errorMsg}</p>}
 
                 <form onSubmit={handleSubmit} >
                     <h3>{editingId ? 'Edit Author' : 'Tambah Author Baru'}</h3>
@@ -115,7 +112,6 @@ function AdminAuthor() {
             <hr />
 
             <h3>Daftar Author</h3>
-            {errorMsg && <p style={{ color: 'red' }}>{errorMsg}</p>}
             {loading ? <p>Memuat data buku...</p> : (
                 <table style={{ width: '100%' }}>
                     <thead>

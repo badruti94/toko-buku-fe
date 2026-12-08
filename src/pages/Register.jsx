@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../../src/api/axios';
+import { toast } from '../toast';
 
 function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+
+  const [sending, setSending] = useState(false);
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    setErrorMsg('');
+    setSending(true);
     try {
       await api.post('auth/register', {
         name,
@@ -20,9 +22,12 @@ function Register() {
         password,
       });
 
+      sessionStorage.setItem('emailAuth', email);
       navigate('/register/verify', { state: { email } });
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || 'Gagal registrasi');
+      toast.error(err.response?.data?.message || 'Gagal registrasi');
+    } finally {
+      setSending(false);
     }
   };
 
@@ -30,11 +35,6 @@ function Register() {
     <main className='container' style={{ marginTop: '5%' }}>
       <article style={{ maxWidth: '500px', margin: '0 auto' }}>
         <h1>Register</h1>
-        {errorMsg && (
-          <p style={{ color: 'red', textAlign: 'center' }}>
-            <small>{errorMsg}</small>
-          </p>
-        )}
         <form onSubmit={handleRegister}>
           <fieldset>
             <label>
@@ -79,7 +79,9 @@ function Register() {
           <p style={{ textAlign: 'center', marginTop: '1rem', fontSize: '0.9rem' }}>
             Sudah punya akun? <Link to="/login">Login</Link>
           </p>
-          <button type="submit">Daftar</button>
+          <button type="submit" disabled={sending}>
+            {sending ? 'Memproses...' : 'Daftar'}
+          </button>
         </form>
       </article>
     </main>

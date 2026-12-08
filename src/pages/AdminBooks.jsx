@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/axios';
 import Layout from '../components/Layout';
+import { toast } from '../toast';
 import Pagination from '../components/Pagination';
 
 function AdminBook() {
@@ -33,7 +34,6 @@ function AdminBook() {
   const [uploadingFile, setUploadingFile] = useState(false);
 
   const [submitLoading, setSubmitLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     const fetchDropdownData = async () => {
@@ -44,8 +44,8 @@ function AdminBook() {
         ]);
         setCategories(categoryRes.data.data || []);
         setAuthors(authorRes.data.data || []);
-      } catch (err) {
-        console.error('Gagal memuat kategori atau author:', err);
+      } catch {
+        toast.error('Gagal memuat kategori atau author');
       }
     };
     fetchDropdownData();
@@ -53,7 +53,6 @@ function AdminBook() {
 
   const fetchBooks = useCallback(async () => {
     setLoading(true);
-    setErrorMsg('');
     try {
       const params = {
         page,
@@ -69,7 +68,7 @@ function AdminBook() {
       setBooks(res.data.data.items || []);
       setMeta(res.data.data.meta || { page: 1, limit: 10, totalPages: 1 });
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || 'Gagal memuat daftar buku');
+      toast.error(err.response?.data?.message || 'Gagal memuat daftar buku');
     } finally {
       setLoading(false);
     }
@@ -98,7 +97,7 @@ function AdminBook() {
       if (type === 'cover') setCoverUrl(uploadedUrl);
       if (type === 'file') setFileUrl(uploadedUrl);
     } catch (err) {
-      alert(err.response?.data?.message || `Gagal mengunggah file ${type}`);
+      toast.error(err.response?.data?.message || `Gagal mengunggah file ${type}`);
     } finally {
       if (type === 'cover') setUploadingCover(false);
       if (type === 'file') setUploadingFile(false);
@@ -123,12 +122,11 @@ function AdminBook() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!coverUrl || !fileUrl) {
-      alert('Harap tunggu atau unggah file cover dan file buku terlebih dahulu.');
+      toast.info('Harap tunggu atau unggah file cover dan file buku terlebih dahulu.');
       return;
     }
 
     setSubmitLoading(true);
-    setErrorMsg('');
 
     try {
       const payload = {
@@ -152,7 +150,7 @@ function AdminBook() {
       resetForm();
       fetchBooks();
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || 'Gagal menyimpan buku');
+      toast.error(err.response?.data?.message || 'Gagal menyimpan buku');
     } finally {
       setSubmitLoading(false);
     }
@@ -160,7 +158,6 @@ function AdminBook() {
 
   const handleEdit = async (book) => {
     setEditingId(book.id);
-    setErrorMsg('');
     try {
       const res = await api.get(`books/${book.id}/edit`);
       const data = res.data.data;
@@ -175,7 +172,7 @@ function AdminBook() {
       setAuthorId(data.author_id || '');
       setCategoryId(data.category_id || '');
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || 'Gagal mengambil detail buku');
+      toast.error(err.response?.data?.message || 'Gagal mengambil detail buku');
     }
   };
 
@@ -185,7 +182,7 @@ function AdminBook() {
       await api.delete(`books/${id}`);
       fetchBooks();
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus buku');
+      toast.error(err.response?.data?.message || 'Gagal menghapus buku');
     }
   };
 
@@ -206,7 +203,6 @@ function AdminBook() {
   return (
     <Layout>
       <article style={{ maxWidth: '800px', margin: '0 auto' }}>
-        {errorMsg && <p style={{ color: 'red' }}>{errorMsg}</p>}
 
         <form onSubmit={handleSubmit}>
           <h3>{editingId ? 'Edit Buku' : 'Tambah Buku Baru'}</h3>
@@ -404,7 +400,7 @@ function AdminBook() {
           <tbody>
             {books.length === 0 ? (
               <tr>
-                <td colSpan="2" style={{ textAlign: 'center' }}>
+                <td colSpan="5" style={{ textAlign: 'center' }}>
                   Tidak ada buku yang ditemukan.
                 </td>
               </tr>
@@ -419,7 +415,7 @@ function AdminBook() {
                     <div
                       style={{
                         display: 'flex',
-                        justify: 'center',
+                        justifyContent: 'center',
                         gap: '8px',
                       }}
                     >

@@ -1,20 +1,24 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../../src/api/axios';
+import { toast } from '../toast';
 
 function ForgetPassword() {
   const [email, setEmail] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
+  const [sending, setSending] = useState(false);
   const navigate = useNavigate();
 
   const handleForget = async (e) => {
     e.preventDefault();
-    setErrorMsg('');
+    setSending(true);
     try {
       await api.post('auth/forget-password', { email });
+      sessionStorage.setItem('emailAuth', email);
       navigate('/reset-password', { state: { email } });
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || 'Gagal mengirim OTP lupa password');
+      toast.error(err.response?.data?.message || 'Gagal mengirim OTP lupa password');
+    } finally {
+      setSending(false);
     }
   };
 
@@ -22,11 +26,6 @@ function ForgetPassword() {
   return (<main className='container' style={{ marginTop: '5%' }}>
     <article style={{ maxWidth: '500px', margin: '0 auto' }}>
       <h1>Reset Password</h1>
-      {errorMsg && (
-        <p style={{ color: 'red', textAlign: 'center' }}>
-          <small>{errorMsg}</small>
-        </p>
-      )}
       <form onSubmit={handleForget}>
         <fieldset>
           <label>
@@ -43,7 +42,9 @@ function ForgetPassword() {
         <p style={{ textAlign: 'center', marginTop: '1rem', fontSize: '0.9rem' }}>
           <Link to="/login">Kembali ke Login</Link>
         </p>
-        <button type="submit">Kirim OTP</button>
+        <button type="submit" disabled={sending}>
+          {sending ? 'Memproses...' : 'Kirim OTP'}
+        </button>
       </form>
     </article>
   </main>)

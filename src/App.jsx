@@ -14,6 +14,7 @@ import Collection from './pages/Collection';
 import WishList from './pages/WishList';
 import AdminAuthor from './pages/AdminAuthor';
 import AdminBook from './pages/AdminBooks';
+import ToastHost from './components/ToastHost';
 
 const PrivateRoute = ({ children }) => {
   const token = localStorage.getItem('token');
@@ -47,6 +48,7 @@ function App() {
         <Route path="/books" element={<AdminRoute><AdminBook /></AdminRoute>} />
 
       </Routes>
+      <ToastHost />
     </BrowserRouter>
   );
 }

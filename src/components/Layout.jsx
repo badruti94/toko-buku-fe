@@ -1,6 +1,7 @@
 import './nav.css'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom';
+import api from '../api/axios';
 
 function Layout({ children }) {
     const navigate = useNavigate();
@@ -9,11 +10,21 @@ function Layout({ children }) {
     const role = localStorage.getItem('role');
     const [isOpen, setIsOpen] = useState(false);
 
-    const handleLogout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('role');
-        navigate('/login');
+    const handleLogout = async () => {
+        const refreshToken = localStorage.getItem('refreshToken');
+
+        try {
+            if (refreshToken) {
+                await api.post('auth/logout', { refreshToken });
+            }
+        } catch (err) {
+            console.warn('Gagal mencabut sesi di server:', err?.response?.data?.message || err?.message);
+        } finally {
+            localStorage.removeItem('token');
+            localStorage.removeItem('refreshToken');
+            localStorage.removeItem('role');
+            navigate('/login');
+        }
     };
 
     return (

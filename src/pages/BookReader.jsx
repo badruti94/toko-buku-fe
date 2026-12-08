@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import api from '../../src/api/axios';
 import { ReactReader } from 'react-reader'
+import { toast } from '../toast';
 
 function BookReader() {
     const { id } = useParams();
@@ -10,14 +11,13 @@ function BookReader() {
     const [bookUrl, setBookUrl] = useState(null);
     const [bookTitle, setBookTitle] = useState('');
     const [loading, setLoading] = useState(true);
-    const [errorMsg, setErrorMsg] = useState('');
 
     const fetchBookUrl = useCallback(async () => {
         try {
             const res = await api.get(`books/${id}/file-url`);
             setBookUrl(res.data.data);
         } catch (error) {
-            setErrorMsg(error.response?.data?.message || 'Gagal memuat buku');
+            toast.error(error.response?.data?.message || 'Gagal memuat buku');
         }
     }, [id])
 
@@ -42,7 +42,6 @@ function BookReader() {
 
 
     if (loading) return <Layout><div>Memuat detail buku...</div></Layout>;
-    if (errorMsg) return <Layout><div style={{ color: 'red' }}>{errorMsg}</div></Layout>;
     if (!bookUrl) return <Layout><div>Buku tidak ditemukan.</div></Layout>;
     return (
         <Layout>

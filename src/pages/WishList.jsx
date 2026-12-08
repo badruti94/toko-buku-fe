@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../src/api/axios';
 import Layout from '../components/Layout';
 import Pagination from '../components/Pagination';
+import { toast } from '../toast';
 
 
 function WishList() {
@@ -11,12 +12,10 @@ function WishList() {
     const [page, setPage] = useState(1);
     const [meta, setMeta] = useState({ page: 1, limit: 10, totalPages: 1 });
     const [loading, setLoading] = useState(false);
-    const [errorMsg, setErrorMsg] = useState('');
     const navigate = useNavigate();
 
     const fetchBooks = useCallback(async () => {
         setLoading(true);
-        setErrorMsg('');
         try {
             const params = {
                 page,
@@ -29,7 +28,7 @@ function WishList() {
             setBooks(res.data.data.items || []);
             setMeta(res.data.data.meta || { page: 1, limit: 10, totalPages: 1 });
         } catch (err) {
-            setErrorMsg(err.response?.data?.message || 'Gagal memuat daftar wishlist');
+            toast.error(err.response?.data?.message || 'Gagal memuat daftar wishlist');
         } finally {
             setLoading(false);
         }
@@ -42,10 +41,11 @@ function WishList() {
         <Layout>
             <h3>Daftar Wishlist</h3>
             <br />
-            {errorMsg && <p style={{ color: 'red' }}>{errorMsg}</p>}
 
 
-            {loading ? <p>Memuat data buku...</p> : (
+            {loading ? <p>Memuat data buku...</p> : books.length === 0 ? (
+                <p>Wishlist masih kosong. Tambahkan buku dari halaman detail buku.</p>
+            ) : (
                 <div className='product-grid'>
                     {books.map((book) => (
                         <article

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import Layout from '../components/Layout';
+import { toast } from '../toast';
 
 function AdminCategory() {
   const [categories, setCategories] = useState([]);
@@ -9,14 +10,13 @@ function AdminCategory() {
   const [editingId, setEditingId] = useState(null);
 
   const [submitLoading, setSubmitLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
   const fetchCategories = async () => {
     try {
       const res = await api.get('categories');
       setCategories(res.data.data);
     } catch (err) {
-      console.error(err);
+      toast.error(err.response?.data?.message || 'Gagal memuat data kategori');
     }
   };
 
@@ -27,7 +27,6 @@ function AdminCategory() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitLoading(true);
-    setErrorMsg('');
 
     try {
       const payload = { name};
@@ -47,7 +46,7 @@ function AdminCategory() {
       setEditingId(null);
       fetchCategories();
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || 'Gagal menyimpan kategori');
+      toast.error(err.response?.data?.message || 'Gagal menyimpan kategori');
     }finally{
       setSubmitLoading(false);
     }
@@ -64,14 +63,13 @@ function AdminCategory() {
       await api.delete(`categories/${id}`);
       fetchCategories();
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus kategori');
+      toast.error(err.response?.data?.message || 'Gagal menghapus kategori');
     }
   };
 
   return (
     <Layout>
       <article style={{ maxWidth: '700px', margin: '0 auto' }}>
-        {errorMsg && <p style={{ color: 'red' }}>{errorMsg}</p>}
 
         <form onSubmit={handleSubmit} >
           <h3>{editingId ? 'Edit Kategori' : 'Tambah Kategori Baru'}</h3>

@@ -1,4 +1,5 @@
 import Layout from '../components/Layout';
+import { toast } from '../toast';
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../src/api/axios';
@@ -13,7 +14,6 @@ function BookDetail() {
     const [loading, setLoading] = useState(true);
     const [orderLoading, setOrderLoading] = useState(false);
     const [wishlistLoading, setWishlistLoading] = useState(false);
-    const [errorMsg, setErrorMsg] = useState('');
 
     const token = localStorage.getItem('token');
 
@@ -22,7 +22,7 @@ function BookDetail() {
             const res = await api.get(`books/${id}`);
             setBook(res.data.data);
         } catch (err) {
-            setErrorMsg(err.response?.data?.message || 'Gagal memuat detail buku');
+            toast.error(err.response?.data?.message || 'Gagal memuat detail buku');
         }
     }, [id]);
 
@@ -31,8 +31,8 @@ function BookDetail() {
         try {
             const res = await api.get(`books/${id}/is-bought`);
             setIsBought(res.data.data);
-        } catch (err) {
-            console.error('Gagal mengecek status pembelian buku:', err);
+        } catch {
+            toast.error('Gagal mengecek status pembelian buku');
         }
     }, [id, token]);
 
@@ -41,8 +41,8 @@ function BookDetail() {
         try {
             const res = await api.get(`wishlists/is-wishlist/${id}`);
             setIsWishlist(res.data.data);
-        } catch (err) {
-            console.error('Gagal mengecek status wishlist:', err);
+        } catch {
+            toast.error('Gagal mengecek status wishlist');
         }
     }, [id, token]);
 
@@ -68,7 +68,6 @@ function BookDetail() {
         }
 
         setOrderLoading(true);
-        setErrorMsg('');
         try {
             const payload = {
                 amount: book.price,
@@ -80,7 +79,7 @@ function BookDetail() {
 
             navigate(`/orders/${orderId}`);
         } catch (err) {
-            setErrorMsg(err.response?.data?.message || 'Gagal membuat pesanan');
+            toast.error(err.response?.data?.message || 'Gagal membuat pesanan');
         } finally {
             setOrderLoading(false);
         }
@@ -99,14 +98,13 @@ function BookDetail() {
                 setIsWishlist(true);
             }
         } catch (err) {
-            alert(err.response?.data?.message || 'Gagal memproses wishlist');
+            toast.error(err.response?.data?.message || 'Gagal memproses wishlist');
         } finally {
             setWishlistLoading(false);
         }
     };
 
     if (loading) return <Layout><div>Memuat detail buku...</div></Layout>;
-    if (errorMsg) return <Layout><div style={{ color: 'red' }}>{errorMsg}</div></Layout>;
     if (!book) return <Layout><div>Buku tidak ditemukan.</div></Layout>;
 
     return (

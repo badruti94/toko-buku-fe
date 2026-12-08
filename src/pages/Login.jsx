@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../../src/api/axios';
+import { toast } from '../toast';
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [sending, setSending] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setErrorMsg('');
+    setSending(true);
     try {
       const res = await api.post('auth/login', {
         email,
@@ -30,7 +31,9 @@ function Login() {
         navigate('/');
       }
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || 'Gagal login, periksa kembali email & password');
+      toast.error(err.response?.data?.message || 'Gagal login, periksa kembali email & password');
+    } finally {
+      setSending(false);
     }
   };
 
@@ -38,11 +41,6 @@ function Login() {
     <main className='container' style={{ marginTop: '5%' }}>
       <article style={{ maxWidth: '500px', margin: '0 auto' }}>
         <h1>Login</h1>
-        {errorMsg && (
-          <p style={{ color: 'red', textAlign: 'center' }}>
-            <small>{errorMsg}</small>
-          </p>
-        )}
         <form onSubmit={handleLogin}>
           <fieldset>
             <label>
@@ -79,7 +77,9 @@ function Login() {
             Belum punya akun? Register di <Link to="/register">sini</Link> <br />
             <Link to="/forget-password">Lupa Password?</Link>
           </p>
-          <button type="submit">Login</button>
+          <button type="submit" disabled={sending}>
+            {sending ? 'Memproses...' : 'Login'}
+          </button>
         </form>
       </article>
     </main>
