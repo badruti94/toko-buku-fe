@@ -9,11 +9,25 @@ harus berjalan terpisah — secara default di `http://localhost:3000`.
 - Ini **proyek portofolio / belajar, bukan aplikasi produksi.**
 - **Tidak ada test otomatis** di repo ini: `package.json` hanya punya script `dev`, `build`, `lint`,
   dan `preview` — tidak ada `test`.
-- **Tidak ada konfigurasi deployment** (tanpa Dockerfile, CI/CD, atau config hosting) dan tidak ada
+- **Tidak ada file konfigurasi deployment di repo** (tanpa Dockerfile, CI/CD, atau `vercel.json`) dan tidak ada
   pembayaran live. QR yang ditampilkan di halaman detail pesanan adalah payload QRIS yang dikirim
   backend (dipakai untuk latihan alur pembayaran), bukan integrasi pembayaran sungguhan.
 - Frontend ini tidak bisa dipakai berdiri sendiri: tanpa backend di `localhost:3000` halaman akan
   menampilkan pesan error "Gagal memuat ...".
+
+## Demo live
+
+| Bagian | URL |
+| --- | --- |
+| Demo aplikasi | https://toko-buku-fe.vercel.app/ |
+| Backend yang dipakai build demo | https://toko-buku.sapaai.prod.page (nilai `VITE_API_URL` saat build) |
+| Payment simulator | https://payment-simulator-toko-buku-2.vercel.app/ |
+| Halaman portofolio | https://badruti94.github.io/ |
+
+Backend demo tidur saat tidak ada trafik (membalas `503` dari host-nya sampai dibuka di
+browser), jadi percobaan pertama bisa gagal memuat katalog atau membuat order. QR yang tampil
+di halaman detail pesanan adalah payload QRIS dari payment simulator, bukan gateway sungguhan.
+
 
 ## Stack
 
