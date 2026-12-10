@@ -18,14 +18,31 @@ function Home() {
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
 
+  const [categories, setCategories] = useState([]);
+  const [categoryId, setCategoryId] = useState('');
+
   const [appliedFilters, setAppliedFilters] = useState({
     search: '',
     sort: 'created_at:desc',
     minPrice: '',
     maxPrice: '',
+    categoryId: '',
   });
 
   const requestSequence = useRef(0);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await api.get('categories');
+        setCategories(res.data.data || []);
+      } catch (err) {
+        toast.error(err.response?.data?.message || 'Gagal memuat daftar kategori');
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   const fetchBooks = useCallback(async () => {
     const sequence = ++requestSequence.current;
@@ -48,6 +65,9 @@ function Home() {
       }
       if (appliedFilters.maxPrice) {
         params.maxPrice = Number(appliedFilters.maxPrice);
+      }
+      if (appliedFilters.categoryId) {
+        params.category_id = appliedFilters.categoryId;
       }
 
       const res = await api.get('books', { params });
@@ -76,6 +96,7 @@ function Home() {
       sort,
       minPrice,
       maxPrice,
+      categoryId,
     });
   };
 
@@ -84,12 +105,14 @@ function Home() {
     setSort('created_at:desc');
     setMinPrice('');
     setMaxPrice('');
+    setCategoryId('');
     setPage(1);
     setAppliedFilters({
       search: '',
       sort: 'created_at:desc',
       minPrice: '',
       maxPrice: '',
+      categoryId: '',
     });
   };
 
@@ -142,6 +165,20 @@ function Home() {
             onChange={(e) => setMaxPrice(e.target.value)}
             style={{ flex: '1 1 100px', margin: 0 }}
           />
+
+          <select
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            aria-label="Filter kategori"
+            style={{ flex: '1.5 1 150px', margin: 0 }}
+          >
+            <option value="">Semua Kategori</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
 
           <button
             type="submit"
